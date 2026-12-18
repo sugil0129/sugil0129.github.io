@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>펫멍 · 친구네 놀러 가기</title>
+<meta property="og:title" content="펫멍 · 친구 펫이 놀러 가고 싶대요!">
+<meta property="og:description" content="누르면 친구 펫이 내 홈 화면에 하루 동안 놀러 와요.">
+<style>
+  :root{--bg:#1f2a44;--card:#fffdf8;--ink:#1c211d;--sub:#5b625c;--green:#4f7d57;--line:#e7e2d6}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:linear-gradient(#18203a,#2b3a5e 55%,#34553d 55%,#2a4431);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;color:var(--ink);display:flex;align-items:flex-start;justify-content:center;padding:28px 16px}
+  .card{width:100%;max-width:440px;background:var(--card);border-radius:24px;padding:28px 24px 22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .pet{font-size:64px;line-height:1;text-align:center;margin:4px 0 10px}
+  h1{font-size:23px;line-height:1.35;margin:0 0 8px;text-align:center}
+  .msg{margin:0 0 14px;text-align:center;color:var(--sub);font-size:17px}
+  p{margin:0 0 12px;color:var(--sub)}
+  .btn{display:block;width:100%;text-align:center;text-decoration:none;border-radius:999px;padding:15px 16px;font-weight:700;font-size:17px;margin-top:14px}
+  .primary{background:var(--green);color:#fff}
+  .secondary{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+  .note{font-size:13px;border-top:1px solid var(--line);padding-top:12px;margin-top:18px}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="pet" id="pet">🐾</div>
+  <h1 id="title">펫멍 친구가 보낸 초대예요</h1>
+  <p class="msg hide" id="msg"></p>
+  <p id="body">펫멍 앱에서 열면 친구 펫이 내 홈 화면에 하루 동안 놀러 와요.</p>
+  <a class="btn primary" id="open" href="#">펫멍에서 맞이하기</a>
+  <a class="btn secondary" id="store" href="https://play.google.com/store/apps/details?id=com.gazelings.app">펫멍 설치하기</a>
+  <p class="note" id="note">아직 펫멍이 없다면 설치한 뒤 이 페이지로 돌아와 '펫멍에서 맞이하기'를 한 번 더 눌러 주세요. 초대는 보낸 날부터 7일 동안 쓸 수 있어요.</p>
+</main>
+<script>
+(function () {
+  var en = !/^ko/i.test(navigator.language || '');
+  var PETS = {
+    CAT: ['🐱', '고양이', 'Cat'], DOG: ['🐶', '강아지', 'Puppy'], RABBIT: ['🐰', '토끼', 'Bunny'],
+    GUMIHO: ['🦊', '구미호', 'Gumiho'], HEUKMIHO: ['🦊', '흑미호', 'Black Gumiho'], YONG: ['🐲', '아기 용', 'Baby Dragon'],
+    PANDA: ['🐼', '아기 판다', 'Baby Panda'], ELEPHANT: ['🐘', '아기 코끼리', 'Baby Elephant'],
+    UNICORN_BOLT: ['🦄', '번개 유니콘', 'Storm Unicorn'], UNICORN_BLOOM: ['🦄', '꽃 유니콘', 'Blossom Unicorn'],
+    UNICORN_DEW: ['🦄', '이슬 유니콘', 'Dewdrop Unicorn'], DINO_TYRANNO: ['🦖', '솜털 티라노', 'Fluffy T-Rex'],
+    DINO_STEGO: ['🦕', '화분 스테고', 'Potted Stego']
+  };
+  var T = en ? {
+    title: 'A Gazelings friend sent you an invite', body: 'Open it in Gazelings and your friend\'s pet visits your home screen for a day.',
+    open: 'Welcome in Gazelings', store: 'Get Gazelings',
+    note: 'No Gazelings yet? Install it, come back to this page and tap “Welcome in Gazelings” again. Invites work for 7 days.',
+    visit: function (who, pet) { return who + '’s ' + pet + ' wants to visit you!'; },
+    expired: 'This invite has expired', expiredBody: 'Invites work for 7 days. Ask your friend for a new link.',
+    bad: 'This link looks incomplete', badBody: 'Copy the whole message you received and paste it in Gazelings: Visit a friend › Got a link from a friend?'
+  } : {
+    title: '펫멍 친구가 보낸 초대예요', body: '펫멍 앱에서 열면 친구 펫이 내 홈 화면에 하루 동안 놀러 와요.',
+    open: '펫멍에서 맞이하기', store: '펫멍 설치하기',
+    note: '아직 펫멍이 없다면 설치한 뒤 이 페이지로 돌아와 ‘펫멍에서 맞이하기’를 한 번 더 눌러 주세요. 초대는 보낸 날부터 7일 동안 쓸 수 있어요.',
+    visit: function (who, pet) { return who + '네 ' + pet + '가 놀러 가고 싶대요!'; },
+    expired: '기간이 지난 초대예요', expiredBody: '초대는 7일 동안 쓸 수 있어요. 친구에게 새 링크를 받아 보세요.',
+    bad: '초대 링크가 잘린 것 같아요', badBody: '받은 글 전체를 복사해서 펫멍 앱의 ‘친구네 놀러 보내기 › 친구에게 받은 링크가 있나요?’에 붙여 넣어 보세요.'
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var STORE = 'https://play.google.com/store/apps/details?id=com.gazelings.app';
+  $('title').textContent = T.title; $('body').textContent = T.body;
+  $('open').textContent = T.open; $('store').textContent = T.store; $('note').textContent = T.note;
+  if (en) document.documentElement.lang = 'en';
+
+  var payload = (location.hash || '').replace(/^#/, '');
+  if (!payload) { var m = /[?&]d=([A-Za-z0-9_-]+)/.exec(location.search); if (m) payload = m[1]; }
+  payload = payload.replace(/[^A-Za-z0-9_-]/g, '');
+
+  function decode(p) {
+    try {
+      var b = p.replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      var bin = atob(b), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var raw = new TextDecoder('utf-8').decode(bytes);
+      var f = raw.split('|');
+      if (f.length < 7 || f[0] !== '1') return null;
+      return { species: f[1], sent: parseInt(f[3], 10) * 1000, from: f[5], msg: f.slice(6).join('|') };
+    } catch (e) { return null; }
+  }
+
+  var v = payload ? decode(payload) : null;
+  if (!v || !v.from) {
+    if (payload) { $('title').textContent = T.bad; $('body').textContent = T.badBody; }
+    $('open').classList.add('hide');
+    return;
+  }
+  if (Date.now() - v.sent > 7 * 24 * 3600 * 1000) {
+    $('title').textContent = T.expired; $('body').textContent = T.expiredBody;
+    $('open').classList.add('hide'); $('note').classList.add('hide');
+    return;
+  }
+  var pet = PETS[v.species];
+  if (pet) $('pet').textContent = pet[0];
+  $('title').textContent = T.visit(v.from, pet ? (en ? pet[2] : pet[1]) : (en ? 'pet' : '펫'));
+  if (v.msg) { $('msg').textContent = '“' + v.msg + '”'; $('msg').classList.remove('hide'); }
+
+  var isAndroid = /Android/i.test(navigator.userAgent);
+  $('open').href = isAndroid
+    ? 'intent://v?d=' + payload + '#Intent;scheme=gazelings;package=com.gazelings.app;S.browser_fallback_url=' + encodeURIComponent(STORE) + ';end'
+    : 'gazelings://v?d=' + payload;
+})();
+</script>
+</body>
+</html>

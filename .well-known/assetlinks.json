@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.gazelings.app",
+      "sha256_cert_fingerprints": [
+        "6D:13:C7:29:19:E1:D5:1C:7D:CF:D9:FC:49:97:67:A8:C5:CE:6C:2F:66:C1:7F:5C:9A:8F:1A:BF:E4:58:C7:B1",
+        "E6:E9:3A:2E:77:3A:93:09:47:17:89:7D:64:9B:42:52:59:DE:72:E1:D6:C2:71:3C:3A:42:15:CF:A3:BF:EA:15"
+      ]
+    }
+  }
+]
