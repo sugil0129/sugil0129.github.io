@@ -42,8 +42,13 @@
     PANDA: ['🐼', '아기 판다', 'Baby Panda'], ELEPHANT: ['🐘', '아기 코끼리', 'Baby Elephant'],
     UNICORN_BOLT: ['🦄', '번개 유니콘', 'Storm Unicorn'], UNICORN_BLOOM: ['🦄', '꽃 유니콘', 'Blossom Unicorn'],
     UNICORN_DEW: ['🦄', '이슬 유니콘', 'Dewdrop Unicorn'], DINO_TYRANNO: ['🦖', '솜털 티라노', 'Fluffy T-Rex'],
-    DINO_STEGO: ['🦕', '화분 스테고', 'Potted Stego']
+    DINO_STEGO: ['🦕', '화분 스테고', 'Potted Stego'],
+    HAETAE: ['🦁', '해태', 'Haetae'], CHICK: ['🐥', '병아리', 'Chick'], BAEKHO: ['🐯', '아기 백호', 'Baby White Tiger'],
+    SHEEP: ['🐑', '복 양', 'Lucky Lamb'], SQUIRREL: ['🐿️', '하늘다람쥐', 'Flying Squirrel'], REDPANDA: ['🐾', '레서판다', 'Red Panda'],
+    GIFT_A: ['🎁', '선물 친구', 'gift friend'], GIFT_B: ['🎁', '선물 친구', 'gift friend']
   };
+  // 받침이 있으면 '이', 없으면 '가'
+  function iga(s) { var c = s.charCodeAt(s.length - 1) - 0xAC00; return s + (c >= 0 && c < 11172 && c % 28 ? '이' : '가'); }
   var T = en ? {
     title: 'A Gazelings friend sent you an invite', body: 'Open it in Gazelings and your friend\'s pet visits your home screen for a day.',
     open: 'Welcome in Gazelings', store: 'Get Gazelings',
@@ -55,7 +60,7 @@
     title: '펫멍 친구가 보낸 초대예요', body: '펫멍 앱에서 열면 친구 펫이 내 홈 화면에 하루 동안 놀러 와요.',
     open: '펫멍에서 맞이하기', store: '펫멍 설치하기',
     note: '아직 펫멍이 없다면 설치한 뒤 이 페이지로 돌아와 ‘펫멍에서 맞이하기’를 한 번 더 눌러 주세요. 초대는 보낸 날부터 7일 동안 쓸 수 있어요.',
-    visit: function (who, pet) { return who + '의 ' + pet + '가 놀러 가고 싶대요!'; },
+    visit: function (who, pet) { return who + '의 ' + iga(pet) + ' 놀러 가고 싶대요!'; },
     expired: '기간이 지난 초대예요', expiredBody: '초대는 7일 동안 쓸 수 있어요. 친구에게 새 링크를 받아 보세요.',
     bad: '초대 링크가 잘린 것 같아요', badBody: '받은 글 전체를 복사해서 펫멍 앱의 ‘친구네 놀러 보내기 › 친구에게 받은 링크가 있나요?’에 붙여 넣어 보세요.'
   };
@@ -78,7 +83,9 @@
       var raw = new TextDecoder('utf-8').decode(bytes);
       var f = raw.split('|');
       if (f.length < 7 || f[0] !== '1') return null;
-      return { species: f[1], sent: parseInt(f[3], 10) * 1000, from: f[5], msg: f.slice(6).join('|') };
+      // 선물 펫은 한마디 앞에 앱만 쓰는 값이 하나 더 있다. 화면에 보이지 않게 뺀다
+      var rest = f.slice(/^GIFT_/.test(f[1]) ? 7 : 6);
+      return { species: f[1], sent: parseInt(f[3], 10) * 1000, from: f[5], msg: rest.join('|') };
     } catch (e) { return null; }
   }
 
