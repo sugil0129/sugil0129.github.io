@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>펫멍 · 친구네 놀러 가기</title>
-<meta property="og:title" content="펫멍 · 친구 펫이 놀러 가고 싶대요!">
-<meta property="og:description" content="누르면 친구 펫이 내 홈 화면에 하루 동안 놀러 와요.">
+<title>펫멍 · 친구 펫이 찾아왔어요</title>
+<meta property="og:title" content="펫멍 · 친구 펫이 찾아왔어요!">
+<meta property="og:description" content="누르면 친구가 보낸 펫을 만날 수 있어요.">
 <style>
   :root{--bg:#1f2a44;--card:#fffdf8;--ink:#1c211d;--sub:#5b625c;--green:#4f7d57;--line:#e7e2d6}
   *{box-sizing:border-box}
@@ -58,14 +58,22 @@
     open: 'Welcome in Gazelings', store: 'Get Gazelings',
     note: 'No Gazelings yet? Install it, come back to this page and tap “Welcome in Gazelings” again. Invites work for 7 days.',
     visit: function (who, pet) { return who + '’s ' + pet + ' wants to visit you!'; },
-    expired: 'This invite has expired', expiredBody: 'Invites work for 7 days. Ask your friend for a new link.',
+    prankBody: 'This is a playful guest. Open it in Gazelings and it stays on your home screen for a day, pulling a little prank now and then.',
+    letter: function (who, pet) { return who + '’s ' + pet + ' brought you a letter!'; },
+    letterBody: 'You can open the letter in Gazelings.', letterOpen: 'Open the letter in Gazelings',
+    letterNote: 'No Gazelings yet? Install it, come back to this page and tap “Open the letter in Gazelings” again. If the letter doesn’t open, update Gazelings to the latest version. Letters can be opened for 7 days.',
+    expired: 'This link has expired', expiredBody: 'Links work for 7 days. Ask your friend for a new one.',
     bad: 'This link looks incomplete', badBody: 'Copy the whole message you received and paste it in Gazelings: Visit a friend › Got a link from a friend?'
   } : {
     title: '펫멍 친구가 보낸 초대예요', body: '펫멍 앱에서 열면 친구 펫이 내 홈 화면에 하루 동안 놀러 와요.',
     open: '펫멍에서 맞이하기', store: '펫멍 설치하기',
     note: '아직 펫멍이 없다면 설치한 뒤 이 페이지로 돌아와 ‘펫멍에서 맞이하기’를 한 번 더 눌러 주세요. 초대는 보낸 날부터 7일 동안 쓸 수 있어요.',
     visit: function (who, pet) { return who + '의 ' + iga(pet) + ' 놀러 가고 싶대요!'; },
-    expired: '기간이 지난 초대예요', expiredBody: '초대는 7일 동안 쓸 수 있어요. 친구에게 새 링크를 받아 보세요.',
+    prankBody: '장난꾸러기 손님이에요. 펫멍 앱에서 열면 내 홈 화면에 하루 동안 머물며 가끔 장난을 쳐요.',
+    letter: function (who, pet) { return who + '의 ' + iga(pet) + ' 편지를 가져왔어요!'; },
+    letterBody: '편지는 펫멍에서 열어 볼 수 있어요.', letterOpen: '펫멍에서 편지 열기',
+    letterNote: '아직 펫멍이 없다면 설치한 뒤 이 페이지로 돌아와 ‘펫멍에서 편지 열기’를 한 번 더 눌러 주세요. 편지가 열리지 않으면 펫멍을 최신 버전으로 업데이트해 주세요. 편지는 보낸 날부터 7일 동안 열 수 있어요.',
+    expired: '기간이 지난 링크예요', expiredBody: '링크는 7일 동안 쓸 수 있어요. 친구에게 새 링크를 받아 보세요.',
     bad: '초대 링크가 잘린 것 같아요', badBody: '받은 글 전체를 복사해서 펫멍 앱의 ‘친구네 놀러 보내기 › 친구에게 받은 링크가 있나요?’에 붙여 넣어 보세요.'
   };
   var $ = function (id) { return document.getElementById(id); };
@@ -89,7 +97,11 @@
       if (f.length < 7 || f[0] !== '1') return null;
       // 선물 펫은 한마디 앞에 앱만 쓰는 값이 하나 더 있다. 화면에 보이지 않게 뺀다
       var rest = f.slice(/^GIFT_/.test(f[1]) ? 7 : 6);
-      return { species: f[1], sent: parseInt(f[3], 10) * 1000, from: f[5], msg: rest.join('|') };
+      // 무엇인지는 12글자 id 의 끝 두 글자에 있다 (앱의 Visits.kindOf 와 같게)
+      var k = f[4].length === 12 ? f[4].slice(10) : '';
+      var kind = k.charAt(0) === 'l' ? 'letter' : /^p[abc]$/.test(k) ? 'prank' : 'visit';
+      // 편지 글은 이 페이지에서 꺼내지 않는다
+      return { species: f[1], sent: parseInt(f[3], 10) * 1000, from: f[5], msg: kind === 'letter' ? '' : rest.join('|'), kind: kind };
     } catch (e) { return null; }
   }
 
@@ -106,7 +118,10 @@
   }
   var pet = PETS[v.species];
   if (pet) $('pet').textContent = pet[0];
-  $('title').textContent = T.visit(v.from, pet ? (en ? pet[2] : pet[1]) : (en ? 'pet' : '펫'));
+  var letter = v.kind === 'letter';
+  $('title').textContent = (letter ? T.letter : T.visit)(v.from, pet ? (en ? pet[2] : pet[1]) : (en ? 'pet' : '펫'));
+  if (letter) { $('body').textContent = T.letterBody; $('open').textContent = T.letterOpen; $('note').textContent = T.letterNote; }
+  if (v.kind === 'prank') $('body').textContent = T.prankBody;
   if (v.msg) { $('msg').textContent = '“' + v.msg + '”'; $('msg').classList.remove('hide'); }
 
   var isAndroid = /Android/i.test(navigator.userAgent);
