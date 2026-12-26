@@ -13,7 +13,8 @@
   body{margin:0;min-height:100vh;background:linear-gradient(#18203a,#2b3a5e 55%,#34553d 55%,#2a4431);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;color:var(--ink);display:flex;align-items:flex-start;justify-content:center;padding:28px 16px}
   .card{width:100%;max-width:440px;background:var(--card);border-radius:24px;padding:28px 24px 22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
   .pet{font-size:64px;line-height:1;text-align:center;margin:4px 0 10px}
-  h1{font-size:23px;line-height:1.35;margin:0 0 8px;text-align:center}
+  .pet img{display:block;width:148px;height:148px;margin:0 auto;border-radius:36px;background:#eaf1e6}
+  h1{font-size:23px;line-height:1.35;margin:0 0 8px;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
   .msg{margin:0 0 14px;text-align:center;color:var(--sub);font-size:17px}
   p{margin:0 0 12px;color:var(--sub)}
   .btn{display:block;width:100%;text-align:center;text-decoration:none;border-radius:999px;padding:15px 16px;font-weight:700;font-size:17px;margin-top:14px}
@@ -36,19 +37,21 @@
 <script>
 (function () {
   var en = !/^ko/i.test(navigator.language || '');
+  // 이모지(그림을 못 받았을 때), 한국어·영어 이름, 도감 얼굴 그림 pets/<이름>.webp (앱의 assets/faces 와 같은 것).
+  // 선물 펫은 그림을 두지 않는다
   var PETS = {
-    CAT: ['🐱', '고양이', 'Cat'], DOG: ['🐶', '강아지', 'Puppy'], RABBIT: ['🐰', '토끼', 'Bunny'],
-    GUMIHO: ['🦊', '구미호', 'Gumiho'], HEUKMIHO: ['🦊', '흑미호', 'Black Gumiho'], YONG: ['🐲', '아기 용', 'Baby Dragon'],
-    PANDA: ['🐼', '아기 판다', 'Baby Panda'], ELEPHANT: ['🐘', '아기 코끼리', 'Baby Elephant'],
-    UNICORN_BOLT: ['🦄', '번개 유니콘', 'Storm Unicorn'], UNICORN_BLOOM: ['🦄', '꽃 유니콘', 'Blossom Unicorn'],
-    UNICORN_DEW: ['🦄', '이슬 유니콘', 'Dewdrop Unicorn'], DINO_TYRANNO: ['🦖', '솜털 티라노', 'Fluffy T-Rex'],
-    DINO_STEGO: ['🦕', '화분 스테고', 'Potted Stego'],
-    HAETAE: ['🦁', '해태', 'Haetae'], CHICK: ['🐥', '병아리', 'Chick'], BAEKHO: ['🐯', '아기 백호', 'Baby White Tiger'],
-    SHEEP: ['🐑', '복 양', 'Lucky Lamb'], SQUIRREL: ['🐿️', '하늘다람쥐', 'Flying Squirrel'], REDPANDA: ['🐾', '레서판다', 'Red Panda'],
-    HAMSTER: ['🐹', '햄스터', 'Hamster'], DUCK: ['🐤', '아기오리', 'Duckling'], FROG: ['🐸', '청개구리', 'Tree Frog'], HEDGEHOG: ['🦔', '고슴도치', 'Hedgehog'],
-    SPARROW: ['🐦', '오목눈이', 'Snow Fairy'], TURTLE: ['🐢', '거북이', 'Turtle'], PENGUIN: ['🐧', '아기 펭귄', 'Baby Penguin'], OTTER: ['🦦', '수달', 'Otter'],
-    FOX: ['🦊', '여우', 'Fox'], KOALA: ['🐨', '코알라', 'Koala'], OWL: ['🦉', '부엉이', 'Owl'], ANKYLO: ['🦕', '조약돌 안킬로', 'Pebble Ankylo'],
-    DOKKAEBI: ['👹', '도깨비', 'Dokkaebi'], CLOUDSHEEP: ['☁️', '구름 양', 'Cloud Sheep'], STARFISH: ['⭐', '불가사리', 'Starfish'], PHOENIX: ['🦚', '아기 봉황', 'Baby Phoenix'],
+    CAT: ['🐱', '고양이', 'Cat', 'cat'], DOG: ['🐶', '강아지', 'Puppy', 'dog'], RABBIT: ['🐰', '토끼', 'Bunny', 'rabbit'],
+    GUMIHO: ['🦊', '구미호', 'Gumiho', 'gumiho'], HEUKMIHO: ['🦊', '흑미호', 'Black Gumiho', 'heukmiho'], YONG: ['🐲', '아기 용', 'Baby Dragon', 'yong'],
+    PANDA: ['🐼', '아기 판다', 'Baby Panda', 'panda'], ELEPHANT: ['🐘', '아기 코끼리', 'Baby Elephant', 'elephant'],
+    UNICORN_BOLT: ['🦄', '번개 유니콘', 'Storm Unicorn', 'unicorn_a'], UNICORN_BLOOM: ['🦄', '꽃 유니콘', 'Blossom Unicorn', 'unicorn_b'],
+    UNICORN_DEW: ['🦄', '이슬 유니콘', 'Dewdrop Unicorn', 'unicorn_c'], DINO_TYRANNO: ['🦖', '솜털 티라노', 'Fluffy T-Rex', 'dino_a'],
+    DINO_STEGO: ['🦕', '화분 스테고', 'Potted Stego', 'dino_b'],
+    HAETAE: ['🦁', '해태', 'Haetae', 'haetae'], CHICK: ['🐥', '병아리', 'Chick', 'chick'], BAEKHO: ['🐯', '아기 백호', 'Baby White Tiger', 'baekho'],
+    SHEEP: ['🐑', '복 양', 'Lucky Lamb', 'sheep'], SQUIRREL: ['🐿️', '하늘다람쥐', 'Flying Squirrel', 'squirrel'], REDPANDA: ['🐾', '레서판다', 'Red Panda', 'redpanda'],
+    HAMSTER: ['🐹', '햄스터', 'Hamster', 'hamster'], DUCK: ['🐤', '아기오리', 'Duckling', 'duck'], FROG: ['🐸', '청개구리', 'Tree Frog', 'frog'], HEDGEHOG: ['🦔', '고슴도치', 'Hedgehog', 'hedgehog'],
+    SPARROW: ['🐦', '오목눈이', 'Snow Fairy', 'sparrow'], TURTLE: ['🐢', '거북이', 'Turtle', 'turtle'], PENGUIN: ['🐧', '아기 펭귄', 'Baby Penguin', 'penguin'], OTTER: ['🦦', '수달', 'Otter', 'otter'],
+    FOX: ['🦊', '여우', 'Fox', 'fox'], KOALA: ['🐨', '코알라', 'Koala', 'koala'], OWL: ['🦉', '부엉이', 'Owl', 'owl'], ANKYLO: ['🦕', '조약돌 안킬로', 'Pebble Ankylo', 'ankylo'],
+    DOKKAEBI: ['👹', '도깨비', 'Dokkaebi', 'dokkaebi'], CLOUDSHEEP: ['☁️', '구름 양', 'Cloud Sheep', 'cloudsheep'], STARFISH: ['⭐', '불가사리', 'Starfish', 'starfish'], PHOENIX: ['🦚', '아기 봉황', 'Baby Phoenix', 'phoenix'],
     GIFT_A: ['🎁', '선물 친구', 'gift friend'], GIFT_B: ['🎁', '선물 친구', 'gift friend']
   };
   // 받침이 있으면 '이', 없으면 '가'
@@ -117,7 +120,15 @@
     return;
   }
   var pet = PETS[v.species];
-  if (pet) $('pet').textContent = pet[0];
+  if (pet) {
+    $('pet').textContent = pet[0];
+    if (pet[3]) {
+      var img = new Image();
+      img.alt = en ? pet[2] : pet[1];
+      img.onload = function () { $('pet').textContent = ''; $('pet').appendChild(img); };
+      img.src = 'pets/' + pet[3] + '.webp';
+    }
+  }
   var letter = v.kind === 'letter';
   $('title').textContent = (letter ? T.letter : T.visit)(v.from, pet ? (en ? pet[2] : pet[1]) : (en ? 'pet' : '펫'));
   if (letter) { $('body').textContent = T.letterBody; $('open').textContent = T.letterOpen; $('note').textContent = T.letterNote; }
