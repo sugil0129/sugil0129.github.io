@@ -102,7 +102,7 @@
       var rest = f.slice(/^GIFT_/.test(f[1]) ? 7 : 6);
       // 무엇인지는 12글자 id 의 끝 두 글자에 있다 (앱의 Visits.kindOf 와 같게)
       var k = f[4].length === 12 ? f[4].slice(10) : '';
-      var kind = k.charAt(0) === 'l' ? 'letter' : /^p[abc]$/.test(k) ? 'prank' : 'visit';
+      var kind = k.charAt(0) === 'l' ? 'letter' : /^p[abcd]$/.test(k) ? 'prank' : 'visit';
       // 편지 글은 이 페이지에서 꺼내지 않는다
       return { species: f[1], sent: parseInt(f[3], 10) * 1000, from: f[5], msg: kind === 'letter' ? '' : rest.join('|'), kind: kind };
     } catch (e) { return null; }
